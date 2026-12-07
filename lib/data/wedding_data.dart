@@ -87,11 +87,12 @@ class WeddingWish {
 class WeddingData {
   WeddingData._();
 
-  static const String monogram = 'A & R';
-  static const String coupleDisplay = 'Adeline & Rafael';
-  static const String weddingDateReadable = 'Sabtu, 19 Desember 2026';
-  static const String weddingLocationShort = 'Jakarta, Indonesia';
-  static final DateTime weddingDateTime = DateTime(2026, 12, 19, 8, 0, 0);
+  static const String monogram = 'W & Y';
+  static const String coupleDisplay = 'Wiwiek & Yustian';
+  static const String weddingDateReadable = 'Sabtu, 12 Desember 2026';
+  static const String weddingLocationShort = 'Laju, Langgudu, Bima, NTB';
+  static final DateTime weddingDateTime =
+      DateTime.utc(2026, 12, 12, 1, 30, 0); // 12 Desember 2026, 09:30 WITA (UTC+8)
 
   static const String coverPhotoUrl = 'assets/images/foto1.1.jpg';
 
