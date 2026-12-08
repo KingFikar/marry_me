@@ -35,23 +35,19 @@ class StoryMilestone {
 class WeddingEventDetail {
   const WeddingEventDetail({
     required this.title,
-    required this.subtitle,
     required this.dateLabel,
     required this.timeLabel,
     required this.venueName,
     required this.address,
-    required this.dressCode,
     required this.mapsUrl,
     required this.isDarkCard,
   });
 
   final String title;
-  final String subtitle;
   final String dateLabel;
   final String timeLabel;
   final String venueName;
   final String address;
-  final String dressCode;
   final String mapsUrl;
   final bool isDarkCard;
 }
@@ -109,7 +105,7 @@ class WeddingData {
     fullName: 'Wiwiek Maryanti',
     parentsInfo: 'Putri ketiga dari Bapak Sur,ah Ak, S.Pd & Ibu Sa,ati',
     bio:
-        'Seorang arsitek interior yang mencintai garis minimalis, kopi hitam di pagi hari, dan fotografi analog.',
+        'Desa Laju - Kec. Langgudu - Kab. Bima',
     instagram: '@wiwiekmaryanti31',
     photoUrl:
         'assets/images/wiwik.png',
@@ -121,7 +117,7 @@ class WeddingData {
     fullName: 'Yustian',
     parentsInfo: 'Putra dari Bapak Abidin & Ibu Aisyah',
     bio:
-        'Seorang perencana strategis yang menyukai musik jazz klasik, arsitektur modern, dan perjalanan senyap.',
+        'Kandai 1 - Kec. Dompu - Kab. Dompu',
     instagram: '@yustian02',
     photoUrl:
         'assets/images/yustian1.png',
@@ -165,24 +161,20 @@ class WeddingData {
   static const List<WeddingEventDetail> events = [
     WeddingEventDetail(
       title: 'Akad Nikah',
-      subtitle: 'SACRED CEREMONY',
-      dateLabel: 'Sabtu, 19 Desember 2026',
-      timeLabel: '08:00 — 10:00 WIB',
-      venueName: 'The Glasshouse Pavilion',
-      address: 'Jl. Wijaya Kusuma No. 18, Kebayoran Baru, Jakarta Selatan',
-      dressCode: 'Pure White / Ivory Formal',
-      mapsUrl: 'https://maps.google.com/?q=Kebayoran+Baru+Jakarta+Selatan',
+      dateLabel: 'Sabtu, 12 Desember 2026',
+      timeLabel: '09:30 — Selesai WITA',
+      venueName: 'Kediaman Mempelai Wanita',
+      address: 'Dusun Karano RT.01/RW.01, Desa Laju Kec Langgudu - Kab Bima',
+      mapsUrl: 'https://maps.app.goo.gl/2KptzyTaDrDYF2yx9',
       isDarkCard: true,
     ),
     WeddingEventDetail(
-      title: 'Resepsi Pernikahan',
-      subtitle: 'EVENING GALA RECEPTION',
-      dateLabel: 'Sabtu, 19 Desember 2026',
-      timeLabel: '18:30 — 21:30 WIB',
-      venueName: 'The Ritz-Carlton Grand Ballroom',
-      address: 'Jl. DR. Ide Anak Agung Gde Agung Kav. E.1.1, Mega Kuningan, Jakarta',
-      dressCode: 'Black Tie / Monochrome Elegance',
-      mapsUrl: 'https://maps.google.com/?q=Mega+Kuningan+Jakarta',
+      title: 'Resepsi',
+      dateLabel: 'Sabtu, 12 Desember 2026',
+      timeLabel: '15:30 — Selesai WITA',
+      venueName: 'Lapangan UPT Desa Laju',
+      address: 'Desa Laju Kecamatan Langgudu Kabupaten Bima',
+      mapsUrl: 'https://maps.app.goo.gl/jr1LcgETmJaWPSLfA',
       isDarkCard: false,
     ),
   ];
@@ -214,33 +206,8 @@ class WeddingData {
   ];
 
   static const String giftDeliveryAddress =
-      'Jl. Senopati Raya No. 42, Kebayoran Baru, Jakarta Selatan 12190';
+      'Dusun Karano RT.01/RW.01, Desa Laju Kec Langgudu - Kab Bima';
 
-  static const List<WeddingWish> initialWishes = [
-    WeddingWish(
-      guestName: 'Nadia & Kevin',
-      attendance: 'Hadir',
-      guestCount: 2,
-      message:
-          'Selamat menempuh hidup baru Adeline & Rafael! Semoga selalu dilimpahi kebahagiaan, kesetiaan, dan cinta yang tak lekang oleh waktu.',
-      timestampLabel: '2 jam yang lalu',
-    ),
-    WeddingWish(
-      guestName: 'Bapak & Ibu Pratama',
-      attendance: 'Hadir',
-      guestCount: 2,
-      message:
-          'Barakallahu lakuma wa baraka alaikuma. Semoga menjadi keluarga yang sakinah, mawaddah, warahmah hingga akhir hayat.',
-      timestampLabel: '5 jam yang lalu',
-    ),
-    WeddingWish(
-      guestName: 'Clarissa Wijaya',
-      attendance: 'Hadir',
-      guestCount: 1,
-      message:
-          'So happy for both of you! Can’t wait to celebrate your timeless black & white evening together.',
-      timestampLabel: '1 hari yang lalu',
-    ),
-  ];
+  static const List<WeddingWish> initialWishes = <WeddingWish>[];
 }
 

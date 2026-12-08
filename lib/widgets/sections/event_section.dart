@@ -5,6 +5,8 @@ import '../../theme/wedding_theme.dart';
 import '../editorial_ornaments.dart';
 import '../editorial_reveal.dart';
 import '../luxury_decorations.dart';
+import '../map_preview_stub.dart'
+    if (dart.library.js_interop) '../map_preview_web.dart';
 
 class EventSection extends StatelessWidget {
   const EventSection({super.key});
@@ -49,24 +51,28 @@ class EventSection extends StatelessWidget {
                   ],
                 )
               else
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: EditorialReveal(
-                          child: _EventCard(event: WeddingData.events[0]),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: EditorialReveal(
+                        child: _EventCard(
+                          event: WeddingData.events[0],
+                          minHeight: 580,
                         ),
                       ),
-                      const SizedBox(width: 32),
-                      Expanded(
-                        child: EditorialReveal(
-                          delay: const Duration(milliseconds: 180),
-                          child: _EventCard(event: WeddingData.events[1]),
+                    ),
+                    const SizedBox(width: 32),
+                    Expanded(
+                      child: EditorialReveal(
+                        delay: const Duration(milliseconds: 180),
+                        child: _EventCard(
+                          event: WeddingData.events[1],
+                          minHeight: 580,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
             ],
           ),
@@ -77,9 +83,13 @@ class EventSection extends StatelessWidget {
 }
 
 class _EventCard extends StatelessWidget {
-  const _EventCard({required this.event});
+  const _EventCard({
+    required this.event,
+    this.minHeight = 0,
+  });
 
   final WeddingEventDetail event;
+  final double minHeight;
 
   void _handleActionFeedback(BuildContext context, String text, {String? copyValue}) {
     if (copyValue != null) {
@@ -110,40 +120,38 @@ class _EventCard extends StatelessWidget {
     final muted = isDark ? WeddingColors.silver : WeddingColors.slate;
     final border = isDark ? WeddingColors.hairlineDark : WeddingColors.obsidian;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border.all(color: border, width: 1),
-        borderRadius: BorderRadius.circular(WeddingRadius.card),
-        boxShadow: [
-          BoxShadow(
-            color: WeddingColors.obsidian.withValues(alpha: isDark ? 0.16 : 0.06),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CornerFramingOverlay(
-              padding: 14,
-              size: 46,
-              color: fg,
-              opacity: 0.16,
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border.all(color: border, width: 1),
+          borderRadius: BorderRadius.circular(WeddingRadius.card),
+          boxShadow: [
+            BoxShadow(
+              color:
+                  WeddingColors.obsidian.withValues(alpha: isDark ? 0.16 : 0.06),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(36),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CornerFramingOverlay(
+                padding: 14,
+                size: 46,
+                color: fg,
+                opacity: 0.16,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(36),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  event.subtitle,
-                  textAlign: TextAlign.center,
-                  style: WeddingTypography.overline(color: muted, fontSize: 10),
-                ),
-                const SizedBox(height: 14),
                 Text(
                   event.title,
                   textAlign: TextAlign.center,
@@ -182,38 +190,32 @@ class _EventCard extends StatelessWidget {
             style: WeddingTypography.body(color: muted, fontSize: 13),
           ),
           const SizedBox(height: 22),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: fg.withValues(alpha: 0.2),
-                width: 1,
-              ),
-              borderRadius: BorderRadius.circular(WeddingRadius.badge),
-            ),
-            child: Text(
-              'DRESS CODE: ${event.dressCode.toUpperCase()}',
-              textAlign: TextAlign.center,
-              style: WeddingTypography.overline(color: muted, fontSize: 9.5),
-            ),
+          GoogleMapPreview(
+            query: event.address,
+            venueName: event.venueName,
+            height: 190,
+            isDark: isDark,
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             alignment: WrapAlignment.center,
             children: [
               LuxuryButton(
-                label: 'Google Maps',
+                label: 'Buka Google Maps',
                 icon: Icons.location_on_outlined,
                 isOutlined: true,
                 isLight: isDark,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                onPressed: () => _handleActionFeedback(
-                  context,
-                  'Tautan lokasi ${event.venueName} disalin: ${event.mapsUrl}',
-                  copyValue: event.mapsUrl,
-                ),
+                onPressed: () {
+                  openExternalUrl(event.mapsUrl);
+                  _handleActionFeedback(
+                    context,
+                    'Membuka Google Maps untuk ${event.venueName}...',
+                    copyValue: event.mapsUrl,
+                  );
+                },
               ),
               LuxuryButton(
                 label: 'Simpan Tanggal',
@@ -232,6 +234,7 @@ class _EventCard extends StatelessWidget {
       ),
           ),
         ],
+        ),
       ),
     );
   }

@@ -37,6 +37,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   audioplayers: ^6.8.1
   google_fonts: ^9.0.0
+  http: ^1.6.0
+  web: ^1.1.2
 
 dev_dependencies:
   flutter_test:

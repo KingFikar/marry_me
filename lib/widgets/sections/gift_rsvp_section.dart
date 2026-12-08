@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../data/wedding_data.dart';
+import '../../services/rsvp_service.dart';
 import '../../theme/wedding_theme.dart';
 import '../editorial_ornaments.dart';
 import '../editorial_reveal.dart';
@@ -19,15 +20,31 @@ class _GiftRsvpSectionState extends State<GiftRsvpSection> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _messageController = TextEditingController();
+  final _rsvpService = RsvpService();
   String _attendance = 'Hadir';
   int _guestCount = 2;
+  bool _isSubmitting = false;
+  bool _isLoadingWishes = true;
 
-  late final List<WeddingWish> _wishes;
+  List<WeddingWish> _wishes = <WeddingWish>[];
 
   @override
   void initState() {
     super.initState();
-    _wishes = List<WeddingWish>.from(WeddingData.initialWishes);
+    final toParam = Uri.base.queryParameters['to']?.trim();
+    if (toParam != null && toParam.isNotEmpty) {
+      _nameController.text = toParam;
+    }
+    _loadWishes();
+  }
+
+  Future<void> _loadWishes() async {
+    final loaded = await _rsvpService.fetchWishes();
+    if (!mounted) return;
+    setState(() {
+      _wishes = loaded;
+      _isLoadingWishes = false;
+    });
   }
 
   @override
@@ -55,37 +72,59 @@ class _GiftRsvpSectionState extends State<GiftRsvpSection> {
     );
   }
 
-  void _submitRsvp() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submitRsvp() async {
+    if (_isSubmitting || !_formKey.currentState!.validate()) return;
 
-    final newWish = WeddingWish(
-      guestName: _nameController.text.trim(),
-      attendance: _attendance,
-      guestCount: _attendance == 'Hadir' ? _guestCount : 0,
-      message: _messageController.text.trim(),
-      timestampLabel: 'Baru saja',
-    );
+    setState(() => _isSubmitting = true);
 
-    setState(() {
-      _wishes.insert(0, newWish);
-      _nameController.clear();
-      _messageController.clear();
-    });
+    try {
+      final newWish = await _rsvpService.submitWish(
+        guestName: _nameController.text.trim(),
+        attendance: _attendance,
+        guestCount: _guestCount,
+        message: _messageController.text.trim(),
+      );
 
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Terima kasih! Konfirmasi kehadiran & ucapan Anda telah terkirim.',
-          style: WeddingTypography.body(
-            color: WeddingColors.pureWhite,
-            fontSize: 13,
+      if (!mounted) return;
+      setState(() {
+        _wishes = <WeddingWish>[newWish, ..._wishes];
+        _nameController.clear();
+        _messageController.clear();
+        _isSubmitting = false;
+      });
+
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Terima kasih! Konfirmasi kehadiran & ucapan Anda telah tersimpan.',
+            style: WeddingTypography.body(
+              color: WeddingColors.pureWhite,
+              fontSize: 13,
+            ),
           ),
+          backgroundColor: WeddingColors.obsidian,
+          behavior: SnackBarBehavior.floating,
         ),
-        backgroundColor: WeddingColors.obsidian,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Maaf, gagal mengirim RSVP. Silakan coba lagi.',
+            style: WeddingTypography.body(
+              color: WeddingColors.pureWhite,
+              fontSize: 13,
+            ),
+          ),
+          backgroundColor: WeddingColors.obsidian,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -373,9 +412,13 @@ class _GiftRsvpSectionState extends State<GiftRsvpSection> {
                           ),
                           const SizedBox(height: 28),
                           LuxuryButton(
-                            label: 'Kirim Konfirmasi & Ucapan',
-                            icon: Icons.send_outlined,
-                            onPressed: _submitRsvp,
+                            label: _isSubmitting
+                                ? 'Mengirim Konfirmasi...'
+                                : 'Kirim Konfirmasi & Ucapan',
+                            icon: _isSubmitting
+                                ? Icons.hourglass_top_rounded
+                                : Icons.send_outlined,
+                            onPressed: _isSubmitting ? () {} : _submitRsvp,
                           ),
                         ],
                       ),
@@ -383,6 +426,8 @@ class _GiftRsvpSectionState extends State<GiftRsvpSection> {
                   ),
                 ),
                   const SizedBox(height: 52),
+                  _RsvpStatsRow(wishes: _wishes),
+                  const SizedBox(height: 28),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
@@ -394,10 +439,40 @@ class _GiftRsvpSectionState extends State<GiftRsvpSection> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  for (final wish in _wishes) ...[
-                    _WishCard(wish: wish),
-                    const SizedBox(height: 16),
-                  ],
+                  if (_isLoadingWishes)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 28),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: WeddingColors.obsidian,
+                          strokeWidth: 1.5,
+                        ),
+                      ),
+                    )
+                  else if (_wishes.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(28),
+                      decoration: BoxDecoration(
+                        color: WeddingColors.pureWhite,
+                        border: Border.all(color: WeddingColors.hairlineLight),
+                        borderRadius:
+                            BorderRadius.circular(WeddingRadius.medium),
+                      ),
+                      child: Text(
+                        'Belum ada ucapan. Jadilah yang pertama mengirimkan doa restu untuk kedua mempelai.',
+                        textAlign: TextAlign.center,
+                        style: WeddingTypography.body(
+                          color: WeddingColors.slate,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    )
+                  else
+                    for (final wish in _wishes) ...[
+                      _WishCard(wish: wish),
+                      const SizedBox(height: 16),
+                    ],
                 ],
               ),
             ),
@@ -642,6 +717,100 @@ class _WishCard extends StatelessWidget {
             style: WeddingTypography.body(
               color: WeddingColors.slate,
               fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RsvpStatsRow extends StatelessWidget {
+  const _RsvpStatsRow({required this.wishes});
+
+  final List<WeddingWish> wishes;
+
+  @override
+  Widget build(BuildContext context) {
+    final attendingCount = wishes
+        .where((w) => w.attendance == 'Hadir')
+        .fold<int>(0, (sum, w) => sum + (w.guestCount > 0 ? w.guestCount : 1));
+    final absentCount =
+        wishes.where((w) => w.attendance == 'Tidak Hadir').length;
+    final totalWishes = wishes.length;
+
+    return Row(
+      children: [
+        Expanded(
+          child: _StatTile(
+            count: attendingCount,
+            label: 'TAMU HADIR',
+            isDark: true,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatTile(
+            count: absentCount,
+            label: 'BERHALANGAN',
+            isDark: false,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatTile(
+            count: totalWishes,
+            label: 'UCAPAN',
+            isDark: false,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.count,
+    required this.label,
+    required this.isDark,
+  });
+
+  final int count;
+  final String label;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = isDark ? WeddingColors.obsidian : WeddingColors.pureWhite;
+    final fg = isDark ? WeddingColors.pureWhite : WeddingColors.obsidian;
+    final muted = isDark ? WeddingColors.silver : WeddingColors.slate;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+      decoration: BoxDecoration(
+        color: bg,
+        border: Border.all(
+          color: isDark ? WeddingColors.obsidian : WeddingColors.hairlineLight,
+        ),
+        borderRadius: BorderRadius.circular(WeddingRadius.medium),
+      ),
+      child: Column(
+        children: [
+          Text(
+            count.toString(),
+            style: WeddingTypography.countdownNumber(
+              color: fg,
+              fontSize: 28,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: WeddingTypography.overline(
+              color: muted,
+              fontSize: 9,
             ),
           ),
         ],
