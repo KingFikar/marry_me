@@ -28,6 +28,7 @@ class _EditorialRevealState extends State<EditorialReveal>
 
   final List<ScrollPosition> _scrollPositions = [];
   Timer? _delayTimer;
+  Timer? _visibilityPollTimer;
   bool _hasTriggered = false;
 
   @override
@@ -50,6 +51,13 @@ class _EditorialRevealState extends State<EditorialReveal>
       _attachScrollListener();
       _checkVisibility();
     });
+
+    // Safety poll while hidden so fast jumps, auto-scroll, or iOS Safari viewport
+    // resizes can never leave a section stuck at opacity 0.
+    _visibilityPollTimer = Timer.periodic(
+      const Duration(milliseconds: 180),
+      (_) => _checkVisibility(),
+    );
   }
 
   void _attachScrollListener() {
@@ -82,9 +90,10 @@ class _EditorialRevealState extends State<EditorialReveal>
     final viewportHeight = MediaQuery.sizeOf(context).height;
     final topOffset = renderObject.localToGlobal(Offset.zero).dy;
 
-    // Trigger when the top of the widget enters the viewport.
-    if (topOffset <= viewportHeight * 0.96) {
+    // Trigger as soon as the widget approaches or enters the viewport.
+    if (topOffset <= viewportHeight * 1.15) {
       _hasTriggered = true;
+      _visibilityPollTimer?.cancel();
       _detachScrollListeners();
 
       if (widget.delay == Duration.zero) {
@@ -100,6 +109,7 @@ class _EditorialRevealState extends State<EditorialReveal>
   @override
   void dispose() {
     _delayTimer?.cancel();
+    _visibilityPollTimer?.cancel();
     _detachScrollListeners();
     _controller.dispose();
     super.dispose();
