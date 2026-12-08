@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
-import '../data/wedding_data.dart';
 import '../theme/wedding_theme.dart';
 import '../widgets/cover_overlay.dart';
 import '../widgets/editorial_reveal.dart';
@@ -11,6 +13,8 @@ import '../widgets/sections/gift_rsvp_section.dart';
 import '../widgets/sections/hero_section.dart';
 import '../widgets/sections/story_section.dart';
 
+enum _InvitationSection { hero, couple, story, event, gallery, rsvp }
+
 class WeddingInvitationPage extends StatefulWidget {
   const WeddingInvitationPage({super.key});
 
@@ -18,7 +22,8 @@ class WeddingInvitationPage extends StatefulWidget {
   State<WeddingInvitationPage> createState() => _WeddingInvitationPageState();
 }
 
-class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
+class _WeddingInvitationPageState extends State<WeddingInvitationPage>
+    with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   final AudioPlayer _audioPlayer = AudioPlayer();
 
@@ -29,15 +34,22 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
   final _galleryKey = GlobalKey();
   final _rsvpKey = GlobalKey();
 
+  late final Ticker _autoScrollTicker;
+  Duration? _lastTickElapsed;
+  Timer? _autoScrollStartTimer;
+
   bool _isInvitationOpened = false;
   bool _isMusicPlaying = false;
   bool _hasStartedAudio = false;
-  bool _isScrolledPastHero = false;
+  bool _isAutoScrolling = false;
+  bool _isProgrammaticScroll = false;
+  _InvitationSection _activeSection = _InvitationSection.hero;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _autoScrollTicker = createTicker(_onAutoScrollTick);
     _initAudio();
   }
 
@@ -52,14 +64,102 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
   }
 
   void _onScroll() {
-    final scrolled = _scrollController.hasClients && _scrollController.offset > 120;
-    if (scrolled != _isScrolledPastHero) {
-      setState(() => _isScrolledPastHero = scrolled);
+    if (!_scrollController.hasClients) return;
+    _updateActiveSection();
+  }
+
+  void _updateActiveSection() {
+    final entries = <(_InvitationSection, GlobalKey)>[
+      (_InvitationSection.rsvp, _rsvpKey),
+      (_InvitationSection.gallery, _galleryKey),
+      (_InvitationSection.event, _eventKey),
+      (_InvitationSection.story, _storyKey),
+      (_InvitationSection.couple, _coupleKey),
+      (_InvitationSection.hero, _heroKey),
+    ];
+
+    final threshold = MediaQuery.sizeOf(context).height * 0.42;
+    _InvitationSection detected = _InvitationSection.hero;
+
+    for (final (section, key) in entries) {
+      final renderObject = key.currentContext?.findRenderObject();
+      if (renderObject is RenderBox && renderObject.hasSize) {
+        final dy = renderObject.localToGlobal(Offset.zero).dy;
+        if (dy <= threshold) {
+          detected = section;
+          break;
+        }
+      }
+    }
+
+    if (detected != _activeSection) {
+      setState(() => _activeSection = detected);
+    }
+  }
+
+  void _onAutoScrollTick(Duration elapsed) {
+    if (!_isAutoScrolling || !_scrollController.hasClients) return;
+
+    final prev = _lastTickElapsed;
+    _lastTickElapsed = elapsed;
+    if (prev == null) return;
+
+    final dtSeconds = (elapsed - prev).inMicroseconds / 1000000.0;
+    if (dtSeconds <= 0 || dtSeconds > 0.1) return;
+
+    final maxExtent = _scrollController.position.maxScrollExtent;
+    final current = _scrollController.offset;
+
+    if (current >= maxExtent - 1.0) {
+      _stopAutoScroll();
+      return;
+    }
+
+    // Smooth cinematic reading pace (~34 px/sec).
+    const double pixelsPerSecond = 34.0;
+    final nextOffset = (current + pixelsPerSecond * dtSeconds).clamp(0.0, maxExtent);
+    _isProgrammaticScroll = true;
+    _scrollController.jumpTo(nextOffset);
+    _isProgrammaticScroll = false;
+  }
+
+  void _startAutoScroll() {
+    if (_isAutoScrolling) return;
+    _lastTickElapsed = null;
+    setState(() => _isAutoScrolling = true);
+    if (!_autoScrollTicker.isActive) {
+      _autoScrollTicker.start();
+    }
+  }
+
+  void _stopAutoScroll() {
+    _autoScrollStartTimer?.cancel();
+    if (_autoScrollTicker.isActive) {
+      _autoScrollTicker.stop();
+    }
+    _lastTickElapsed = null;
+    if (_isAutoScrolling && mounted) {
+      setState(() => _isAutoScrolling = false);
+    }
+  }
+
+  void _toggleAutoScroll() {
+    if (_isAutoScrolling) {
+      _stopAutoScroll();
+    } else {
+      if (_scrollController.hasClients &&
+          _scrollController.offset >=
+              _scrollController.position.maxScrollExtent - 4) {
+        _scrollController.jumpTo(0);
+      }
+      _startAutoScroll();
     }
   }
 
   @override
   void dispose() {
+    _autoScrollStartTimer?.cancel();
+    _autoScrollTicker.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _audioPlayer.dispose();
@@ -74,14 +174,30 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
     return 'Tamu Undangan Terhormat';
   }
 
-  void _scrollToSection(GlobalKey key) {
+  Future<void> _scrollToSection(_InvitationSection section) async {
+    _stopAutoScroll();
+    final key = switch (section) {
+      _InvitationSection.hero => _heroKey,
+      _InvitationSection.couple => _coupleKey,
+      _InvitationSection.story => _storyKey,
+      _InvitationSection.event => _eventKey,
+      _InvitationSection.gallery => _galleryKey,
+      _InvitationSection.rsvp => _rsvpKey,
+    };
+
     final ctx = key.currentContext;
     if (ctx == null) return;
-    Scrollable.ensureVisible(
+
+    _isProgrammaticScroll = true;
+    await Scrollable.ensureVisible(
       ctx,
       duration: const Duration(milliseconds: 700),
       curve: Curves.easeInOutCubic,
     );
+    _isProgrammaticScroll = false;
+    if (mounted) {
+      setState(() => _activeSection = section);
+    }
   }
 
   Future<void> _openInvitation() async {
@@ -89,7 +205,15 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
       _isInvitationOpened = true;
       _isMusicPlaying = true;
     });
-    await _startMusic();
+    _startMusic();
+
+    // Begin gentle cinematic auto-scroll after cover & hero reveal settle.
+    _autoScrollStartTimer?.cancel();
+    _autoScrollStartTimer = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted && _isInvitationOpened) {
+        _startAutoScroll();
+      }
+    });
   }
 
   Future<void> _startMusic() async {
@@ -101,7 +225,6 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
         await _audioPlayer.resume();
       }
     } catch (_) {
-      // Fallback if preloaded source hasn't started yet.
       try {
         await _audioPlayer.play(AssetSource('lagufix.mp3'));
         _hasStartedAudio = true;
@@ -150,88 +273,77 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
       body: Stack(
         children: [
           // Main Scrollable Invitation Content
-          SingleChildScrollView(
-            controller: _scrollController,
-            child: Column(
-              children: [
-                KeyedSubtree(
-                  key: _heroKey,
-                  child: HeroSection(
-                    isInvitationOpened: _isInvitationOpened,
-                    onScrollToCouple: () => _scrollToSection(_coupleKey),
+          NotificationListener<UserScrollNotification>(
+            onNotification: (notification) {
+              if (!_isProgrammaticScroll &&
+                  _isAutoScrolling &&
+                  notification.direction != ScrollDirection.idle) {
+                _stopAutoScroll();
+              }
+              return false;
+            },
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              child: Column(
+                children: [
+                  KeyedSubtree(
+                    key: _heroKey,
+                    child: HeroSection(
+                      isInvitationOpened: _isInvitationOpened,
+                      onScrollToCouple: () =>
+                          _scrollToSection(_InvitationSection.couple),
+                    ),
                   ),
-                ),
-                KeyedSubtree(
-                  key: _coupleKey,
-                  child: const CoupleSection(),
-                ),
-                KeyedSubtree(
-                  key: _storyKey,
-                  child: const StorySection(),
-                ),
-                KeyedSubtree(
-                  key: _eventKey,
-                  child: const EventSection(),
-                ),
-                KeyedSubtree(
-                  key: _galleryKey,
-                  child: const GallerySection(),
-                ),
-                KeyedSubtree(
-                  key: _rsvpKey,
-                  child: const GiftRsvpSection(),
-                ),
-              ],
+                  KeyedSubtree(
+                    key: _coupleKey,
+                    child: const CoupleSection(),
+                  ),
+                  KeyedSubtree(
+                    key: _storyKey,
+                    child: const StorySection(),
+                  ),
+                  KeyedSubtree(
+                    key: _eventKey,
+                    child: const EventSection(),
+                  ),
+                  KeyedSubtree(
+                    key: _galleryKey,
+                    child: const GallerySection(),
+                  ),
+                  KeyedSubtree(
+                    key: _rsvpKey,
+                    child: const GiftRsvpSection(),
+                  ),
+                  // Breathing room so floating bottom navbar doesn't overlap footer text
+                  Container(
+                    width: double.infinity,
+                    height: 82,
+                    color: WeddingColors.obsidian,
+                  ),
+                ],
+              ),
             ),
           ),
 
-          // Sticky Minimalist Top Navigation Bar
+          // Floating Auto-Scroll & Music Controls (Right Side above Bottom Dock)
           if (_isInvitationOpened)
             Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _TopNavBar(
-                isScrolled: _isScrolledPastHero,
-                isMobile: isMobile,
-                onSelectHero: () => _scrollToSection(_heroKey),
-                onSelectCouple: () => _scrollToSection(_coupleKey),
-                onSelectStory: () => _scrollToSection(_storyKey),
-                onSelectEvent: () => _scrollToSection(_eventKey),
-                onSelectGallery: () => _scrollToSection(_galleryKey),
-                onSelectRsvp: () => _scrollToSection(_rsvpKey),
-              ),
-            ),
-
-          // Floating Ambient Music Toggle & Back-to-Top Control
-          if (_isInvitationOpened)
-            Positioned(
-              right: isMobile ? 16 : 28,
-              bottom: isMobile ? 20 : 28,
+              right: isMobile ? 14 : 24,
+              bottom: 94,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedSlide(
-                    duration: const Duration(milliseconds: 300),
-                    offset: _isScrolledPastHero
-                        ? Offset.zero
-                        : const Offset(0, 0.4),
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 300),
-                      opacity: _isScrolledPastHero ? 1.0 : 0.0,
-                      child: IgnorePointer(
-                        ignoring: !_isScrolledPastHero,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _FloatingCircleButton(
-                            icon: Icons.keyboard_arrow_up_rounded,
-                            tooltip: 'Kembali ke atas',
-                            onTap: () => _scrollToSection(_heroKey),
-                          ),
-                        ),
-                      ),
-                    ),
+                  _FloatingCircleButton(
+                    icon: _isAutoScrolling
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    tooltip: _isAutoScrolling
+                        ? 'Jeda Auto-Scroll'
+                        : 'Putar Auto-Scroll',
+                    isHighlighted: _isAutoScrolling,
+                    onTap: _toggleAutoScroll,
                   ),
+                  const SizedBox(height: 10),
                   _FloatingCircleButton(
                     customChild: AnimatedEqualizerBars(
                       isPlaying: _isMusicPlaying,
@@ -246,6 +358,23 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
                     onTap: _toggleMusic,
                   ),
                 ],
+              ),
+            ),
+
+          // Floating Luxury Bottom Navigation Dock
+          if (_isInvitationOpened)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: _BottomDockNav(
+                    activeSection: _activeSection,
+                    onSelectSection: _scrollToSection,
+                  ),
+                ),
               ),
             ),
 
@@ -275,150 +404,99 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
   }
 }
 
-class _TopNavBar extends StatelessWidget {
-  const _TopNavBar({
-    required this.isScrolled,
-    required this.isMobile,
-    required this.onSelectHero,
-    required this.onSelectCouple,
-    required this.onSelectStory,
-    required this.onSelectEvent,
-    required this.onSelectGallery,
-    required this.onSelectRsvp,
+class _BottomDockNav extends StatelessWidget {
+  const _BottomDockNav({
+    required this.activeSection,
+    required this.onSelectSection,
   });
 
-  final bool isScrolled;
-  final bool isMobile;
-  final VoidCallback onSelectHero;
-  final VoidCallback onSelectCouple;
-  final VoidCallback onSelectStory;
-  final VoidCallback onSelectEvent;
-  final VoidCallback onSelectGallery;
-  final VoidCallback onSelectRsvp;
+  final _InvitationSection activeSection;
+  final ValueChanged<_InvitationSection> onSelectSection;
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = isScrolled
-        ? WeddingColors.obsidian.withValues(alpha: 0.94)
-        : Colors.transparent;
-    final borderColor = isScrolled
-        ? WeddingColors.pureWhite.withValues(alpha: 0.12)
-        : Colors.transparent;
+    final items = <(_InvitationSection, IconData, String)>[
+      (_InvitationSection.hero, Icons.home_outlined, 'Home'),
+      (_InvitationSection.couple, Icons.favorite_border_rounded, 'Couple'),
+      (_InvitationSection.story, Icons.auto_stories_outlined, 'Story'),
+      (_InvitationSection.event, Icons.calendar_today_outlined, 'Acara'),
+      (_InvitationSection.gallery, Icons.photo_library_outlined, 'Galeri'),
+      (_InvitationSection.rsvp, Icons.mark_email_read_outlined, 'RSVP'),
+    ];
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 280),
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 48,
-        vertical: 16,
-      ),
-      decoration: BoxDecoration(
-        color: bgColor,
-        border: Border(
-          bottom: BorderSide(color: borderColor, width: 1),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        decoration: BoxDecoration(
+          color: WeddingColors.obsidian.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(
+            color: WeddingColors.pureWhite.withValues(alpha: 0.16),
+            width: 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: WeddingColors.obsidian.withValues(alpha: 0.35),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: onSelectHero,
-              child: Text(
-                WeddingData.monogram,
-                style: WeddingTypography.editorialSubheading(
-                  color: WeddingColors.pureWhite,
-                  fontSize: 20,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: items.map((item) {
+            final (section, icon, label) = item;
+            final isActive = activeSection == section;
+
+            return Expanded(
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onSelectSection(section),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? WeddingColors.pureWhite
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          icon,
+                          size: 18,
+                          color: isActive
+                              ? WeddingColors.obsidian
+                              : WeddingColors.pureWhite.withValues(alpha: 0.72),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: WeddingTypography.body(
+                            fontSize: 9.5,
+                            height: 1.1,
+                            fontWeight:
+                                isActive ? FontWeight.w600 : FontWeight.w400,
+                            color: isActive
+                                ? WeddingColors.obsidian
+                                : WeddingColors.pureWhite
+                                    .withValues(alpha: 0.72),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          if (isMobile)
-            PopupMenuButton<VoidCallback>(
-              icon: const Icon(
-                Icons.menu,
-                color: WeddingColors.pureWhite,
-                size: 22,
-              ),
-              color: WeddingColors.obsidian,
-              onSelected: (callback) => callback(),
-              itemBuilder: (context) => [
-                _mobileMenuItem('Couple', onSelectCouple),
-                _mobileMenuItem('Story', onSelectStory),
-                _mobileMenuItem('Event', onSelectEvent),
-                _mobileMenuItem('Gallery', onSelectGallery),
-                _mobileMenuItem('RSVP', onSelectRsvp),
-              ],
-            )
-          else
-            Row(
-              children: [
-                _NavLink(label: 'COUPLE', onTap: onSelectCouple),
-                _NavLink(label: 'STORY', onTap: onSelectStory),
-                _NavLink(label: 'EVENT', onTap: onSelectEvent),
-                _NavLink(label: 'GALLERY', onTap: onSelectGallery),
-                _NavLink(label: 'RSVP', onTap: onSelectRsvp, isLast: true),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  PopupMenuItem<VoidCallback> _mobileMenuItem(
-    String label,
-    VoidCallback onTap,
-  ) {
-    return PopupMenuItem<VoidCallback>(
-      value: onTap,
-      child: Text(
-        label.toUpperCase(),
-        style: WeddingTypography.overline(
-          color: WeddingColors.pureWhite,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-}
-
-class _NavLink extends StatefulWidget {
-  const _NavLink({
-    required this.label,
-    required this.onTap,
-    this.isLast = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool isLast;
-
-  @override
-  State<_NavLink> createState() => _NavLinkState();
-}
-
-class _NavLinkState extends State<_NavLink> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(right: widget.isLast ? 0 : 28),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: Text(
-            widget.label,
-            style: WeddingTypography.overline(
-              color: _hovered
-                  ? WeddingColors.pureWhite
-                  : WeddingColors.pureWhite.withValues(alpha: 0.72),
-              fontSize: 10.5,
-            ),
-          ),
+            );
+          }).toList(),
         ),
       ),
     );
@@ -459,8 +537,8 @@ class _FloatingCircleButton extends StatelessWidget {
           onTap: onTap,
           customBorder: const CircleBorder(),
           child: SizedBox(
-            width: 46,
-            height: 46,
+            width: 44,
+            height: 44,
             child: Center(
               child: customChild ??
                   Icon(
@@ -477,4 +555,3 @@ class _FloatingCircleButton extends StatelessWidget {
     );
   }
 }
-

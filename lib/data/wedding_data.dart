@@ -165,7 +165,7 @@ class WeddingData {
       timeLabel: '09:30 — Selesai WITA',
       venueName: 'Kediaman Mempelai Wanita',
       address: 'Dusun Karano RT.01/RW.01, Desa Laju Kec Langgudu - Kab Bima',
-      mapsUrl: 'https://maps.app.goo.gl/2KptzyTaDrDYF2yx9',
+      mapsUrl: 'https://maps.app.goo.gl/Dvzz31wSVmJJoG6P8',
       isDarkCard: true,
     ),
     WeddingEventDetail(
@@ -174,7 +174,7 @@ class WeddingData {
       timeLabel: '15:30 — Selesai WITA',
       venueName: 'Lapangan UPT Desa Laju',
       address: 'Desa Laju Kecamatan Langgudu Kabupaten Bima',
-      mapsUrl: 'https://maps.app.goo.gl/jr1LcgETmJaWPSLfA',
+      mapsUrl: 'https://maps.app.goo.gl/HgPfpC8tFird6UkQ9',
       isDarkCard: false,
     ),
   ];
