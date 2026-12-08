@@ -87,13 +87,18 @@ class WeddingData {
   static const String coupleDisplay = 'Wiwiek & Yustian';
   static const String weddingDateReadable = 'Sabtu, 12 Desember 2026';
   static const String weddingLocationShort = 'Laju, Langgudu, Bima, NTB';
-  static final DateTime weddingDateTime =
-      DateTime.utc(2026, 12, 12, 1, 30, 0); // 12 Desember 2026, 09:30 WITA (UTC+8)
+  static final DateTime weddingDateTime = DateTime.utc(
+    2026,
+    12,
+    12,
+    1,
+    30,
+    0,
+  ); // 12 Desember 2026, 09:30 WITA (UTC+8)
 
   static const String coverPhotoUrl = 'assets/images/foto1.1.jpg';
 
-  static const String heroPhotoUrl =
-      'assets/images/foto2.1.jpg';
+  static const String heroPhotoUrl = 'assets/images/foto2.1.jpg';
 
   static const String sacredQuote =
       '“Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.”';
@@ -104,57 +109,45 @@ class WeddingData {
     shortName: 'Wiwiek',
     fullName: 'Wiwiek Maryanti',
     parentsInfo: 'Putri ketiga dari Bapak Sur,ah Ak, S.Pd & Ibu Sa,ati',
-    bio:
-        'Desa Laju - Kec. Langgudu - Kab. Bima',
+    bio: 'Desa Laju - Kec. Langgudu - Kab. Bima',
     instagram: '@wiwiekmaryanti31',
-    photoUrl:
-        'assets/images/wiwik.jpg',
+    photoUrl: 'assets/images/wiwik.jpg',
   );
 
   static const CouplePerson groom = CouplePerson(
     role: 'THE GROOM',
     shortName: 'Yustian',
     fullName: 'Yustian',
-    parentsInfo: 'Putra dari Bapak Abidin & Ibu Aisyah',
-    bio:
-        'Kandai 1 - Kec. Dompu - Kab. Dompu',
+    parentsInfo: 'Putra Kedua dari Bapak Abidin & Ibu Aisyah',
+    bio: 'Kandai 1 - Kec. Dompu - Kab. Dompu',
     instagram: '@yustian02',
-    photoUrl:
-        'assets/images/yustian1.jpg',
+    photoUrl: 'assets/images/yustian1.jpg',
   );
 
   static const List<StoryMilestone> storyMilestones = [
     StoryMilestone(
       year: '2023',
       title: 'Awal Pertemuan',
-      description:
-          'Berawal dari sebuah pertemuan tak terduga di TikTok pada tahun 2023. Dari sekadar sapaan ringan di layar ponsel, tumbuh percakapan hangat yang perlahan mendekatkan dua hati.',
-      photoUrl:
-          'assets/images/story/3.jpg',
+      description: 'Berawal dari sebuah pertemuan tak terduga di TikTok pada tahun 2023. Dari sekadar sapaan ringan di layar ponsel, tumbuh percakapan hangat yang perlahan mendekatkan dua hati.',
+      photoUrl: 'assets/images/story/3.jpg',
     ),
     StoryMilestone(
       year: '2024',
       title: 'Saling Mengenal & Bertumbuh',
-      description:
-          'Waktu berjalan membawa kami lebih dekat. Berbagi cerita, tawa, dan doa membuat kami semakin yakin bahwa ketulusan adalah alasan terbaik untuk terus berjalan beriringan.',
-      photoUrl:
-          'assets/images/story/1.jpg',
+      description: 'Waktu berjalan membawa kami lebih dekat. Berbagi cerita, tawa, dan doa membuat kami semakin yakin bahwa ketulusan adalah alasan terbaik untuk terus berjalan beriringan.',
+      photoUrl: 'assets/images/story/1.jpg',
     ),
     StoryMilestone(
       year: '2025',
       title: 'Menyatukan Niat',
-      description:
-          'Tanpa banyak keraguan, kami memantapkan hati untuk melangkah ke jenjang yang lebih serius—menyiapkan masa depan bersama dalam ridho Tuhan dan restu kedua keluarga.',
-      photoUrl:
-          'assets/images/story/2.jpg',
+      description: 'Tanpa banyak keraguan, kami memantapkan hati untuk melangkah ke jenjang yang lebih serius—menyiapkan masa depan bersama dalam ridho Tuhan dan restu kedua keluarga.',
+      photoUrl: 'assets/images/story/2.jpg',
     ),
     StoryMilestone(
       year: '2026',
       title: 'Hari Bahagia',
-      description:
-          'Dengan penuh syukur serta doa dari orang-orang tercinta, kami resmi mengikat janji suci untuk memulai babak baru sebagai suami dan istri.',
-      photoUrl:
-          'assets/images/story/4.jpg',
+      description: 'Dengan penuh syukur serta doa dari orang-orang tercinta, kami resmi mengikat janji suci untuk memulai babak baru sebagai suami dan istri.',
+      photoUrl: 'assets/images/story/4.jpg',
     ),
   ];
 
@@ -210,4 +203,3 @@ class WeddingData {
 
   static const List<WeddingWish> initialWishes = <WeddingWish>[];
 }
-

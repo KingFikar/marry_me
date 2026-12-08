@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../data/wedding_data.dart';
 import '../../theme/wedding_theme.dart';
 import '../editorial_ornaments.dart';
@@ -22,9 +23,7 @@ class CoupleSection extends StatelessWidget {
           color: WeddingColors.obsidian,
           child: Stack(
             children: [
-              const Positioned.fill(
-                child: SubtleAmbientGlow(isDark: true),
-              ),
+              const Positioned.fill(child: SubtleAmbientGlow(isDark: true)),
               Positioned.fill(
                 child: CornerFramingOverlay(
                   padding: isMobile ? 16 : 36,
@@ -54,8 +53,9 @@ class CoupleSection extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: WeddingTypography.quote(
                               fontSize: isMobile ? 18 : 22,
-                              color: WeddingColors.pureWhite
-                                  .withValues(alpha: 0.92),
+                              color: WeddingColors.pureWhite.withValues(
+                                alpha: 0.92,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -98,8 +98,7 @@ class CoupleSection extends StatelessWidget {
                     child: EditorialSectionHeader(
                       overline: 'Mempelai Berbahagia',
                       title: 'The Bride & Groom',
-                      subtitle:
-                          'Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan pernikahan putra-putri kami.',
+                      subtitle: 'Dengan memohon rahmat dan rida Allah Subhanahu wa Ta’ala serta mengharap keberkahan-Nya dalam menjalankan sunah Rasulullah SAW, kami bermaksud menyelenggarakan pernikahan putra-putri kami.',
                     ),
                   ),
                   SizedBox(height: isMobile ? 48 : 72),
@@ -125,11 +124,17 @@ class CoupleSection extends StatelessWidget {
                       children: [
                         Expanded(
                           child: EditorialReveal(
-                            child: _CoupleProfileCard(person: WeddingData.bride),
+                            child: _CoupleProfileCard(
+                              person: WeddingData.bride,
+                            ),
                           ),
                         ),
                         const Padding(
-                          padding: EdgeInsets.only(top: 180, left: 28, right: 28),
+                          padding: EdgeInsets.only(
+                            top: 180,
+                            left: 28,
+                            right: 28,
+                          ),
                           child: EditorialReveal(
                             delay: Duration(milliseconds: 140),
                             child: _AmpersandDivider(),
@@ -140,7 +145,9 @@ class CoupleSection extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 56),
                             child: EditorialReveal(
                               delay: const Duration(milliseconds: 220),
-                              child: _CoupleProfileCard(person: WeddingData.groom),
+                              child: _CoupleProfileCard(
+                                person: WeddingData.groom,
+                              ),
                             ),
                           ),
                         ),
@@ -264,4 +271,3 @@ class _CoupleProfileCard extends StatelessWidget {
     );
   }
 }
-
