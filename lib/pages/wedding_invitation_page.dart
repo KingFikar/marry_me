@@ -44,6 +44,8 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
   Future<void> _initAudio() async {
     try {
       await _audioPlayer.setReleaseMode(ReleaseMode.loop);
+      await _audioPlayer.setSource(AssetSource('lagufix.mp3'));
+      _hasStartedAudio = true;
     } catch (_) {
       // Ignore in headless test environments without platform channels.
     }
@@ -99,7 +101,11 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
         await _audioPlayer.resume();
       }
     } catch (_) {
-      // Ignore in headless test environments without platform channels.
+      // Fallback if preloaded source hasn't started yet.
+      try {
+        await _audioPlayer.play(AssetSource('lagufix.mp3'));
+        _hasStartedAudio = true;
+      } catch (_) {}
     }
   }
 

@@ -108,7 +108,7 @@ class WeddingData {
         'Desa Laju - Kec. Langgudu - Kab. Bima',
     instagram: '@wiwiekmaryanti31',
     photoUrl:
-        'assets/images/wiwik.png',
+        'assets/images/wiwik.jpg',
   );
 
   static const CouplePerson groom = CouplePerson(
@@ -120,7 +120,7 @@ class WeddingData {
         'Kandai 1 - Kec. Dompu - Kab. Dompu',
     instagram: '@yustian02',
     photoUrl:
-        'assets/images/yustian1.png',
+        'assets/images/yustian1.jpg',
   );
 
   static const List<StoryMilestone> storyMilestones = [
@@ -130,7 +130,7 @@ class WeddingData {
       description:
           'Berawal dari sebuah pertemuan tak terduga di TikTok pada tahun 2023. Dari sekadar sapaan ringan di layar ponsel, tumbuh percakapan hangat yang perlahan mendekatkan dua hati.',
       photoUrl:
-          'assets/images/story/3.png',
+          'assets/images/story/3.jpg',
     ),
     StoryMilestone(
       year: '2024',
@@ -138,7 +138,7 @@ class WeddingData {
       description:
           'Waktu berjalan membawa kami lebih dekat. Berbagi cerita, tawa, dan doa membuat kami semakin yakin bahwa ketulusan adalah alasan terbaik untuk terus berjalan beriringan.',
       photoUrl:
-          'assets/images/story/1.png',
+          'assets/images/story/1.jpg',
     ),
     StoryMilestone(
       year: '2025',
@@ -146,7 +146,7 @@ class WeddingData {
       description:
           'Tanpa banyak keraguan, kami memantapkan hati untuk melangkah ke jenjang yang lebih serius—menyiapkan masa depan bersama dalam ridho Tuhan dan restu kedua keluarga.',
       photoUrl:
-          'assets/images/story/2.png',
+          'assets/images/story/2.jpg',
     ),
     StoryMilestone(
       year: '2026',
@@ -154,7 +154,7 @@ class WeddingData {
       description:
           'Dengan penuh syukur serta doa dari orang-orang tercinta, kami resmi mengikat janji suci untuk memulai babak baru sebagai suami dan istri.',
       photoUrl:
-          'assets/images/story/4.png',
+          'assets/images/story/4.jpg',
     ),
   ];
 
@@ -180,16 +180,16 @@ class WeddingData {
   ];
 
   static const List<String> galleryPhotos = [
-    'assets/images/galery/1.png',
-    'assets/images/galery/2.png',
-    'assets/images/galery/3.png',
-    'assets/images/galery/4.png',
-    'assets/images/galery/5.png',
-    'assets/images/galery/6.png',
-    'assets/images/galery/7.png',
-    'assets/images/galery/8.png',
-    'assets/images/galery/9.png',
-    'assets/images/galery/10.png',
+    'assets/images/galery/1.jpg',
+    'assets/images/galery/2.jpg',
+    'assets/images/galery/3.jpg',
+    'assets/images/galery/4.jpg',
+    'assets/images/galery/5.jpg',
+    'assets/images/galery/6.jpg',
+    'assets/images/galery/7.jpg',
+    'assets/images/galery/8.jpg',
+    'assets/images/galery/9.jpg',
+    'assets/images/galery/10.jpg',
   ];
 
   static const List<BankGiftAccount> bankAccounts = [

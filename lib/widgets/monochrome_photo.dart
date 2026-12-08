@@ -14,6 +14,7 @@ class MonochromePhoto extends StatefulWidget {
     this.borderRadius = BorderRadius.zero,
     this.placeholderLabel = 'A & R',
     this.isMonochrome = false,
+    this.cacheWidth = 960,
   });
 
   final String imageUrl;
@@ -26,6 +27,7 @@ class MonochromePhoto extends StatefulWidget {
   final BorderRadius borderRadius;
   final String placeholderLabel;
   final bool isMonochrome;
+  final int? cacheWidth;
 
   @override
   State<MonochromePhoto> createState() => _MonochromePhotoState();
@@ -42,6 +44,9 @@ class _MonochromePhotoState extends State<MonochromePhoto> {
       return Image.network(
         widget.imageUrl,
         fit: widget.fit,
+        cacheWidth: widget.cacheWidth,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
           return _EditorialPlaceholder(
@@ -61,6 +66,9 @@ class _MonochromePhotoState extends State<MonochromePhoto> {
     return Image.asset(
       widget.imageUrl,
       fit: widget.fit,
+      cacheWidth: widget.cacheWidth,
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
       errorBuilder: (context, error, stackTrace) {
         return _EditorialPlaceholder(
           label: widget.placeholderLabel,

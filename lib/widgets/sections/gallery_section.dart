@@ -62,29 +62,32 @@ class GallerySection extends StatelessWidget {
                   childAspectRatio: 3 / 4,
                 ),
                 itemBuilder: (context, index) {
-                  return EditorialReveal(
-                    delay: Duration(milliseconds: (index % 4) * 90),
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: GestureDetector(
-                        onTap: () => _openLightbox(context, index),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: WeddingColors.pureWhite
-                                  .withValues(alpha: 0.14),
-                              width: 1,
+                  return RepaintBoundary(
+                    child: EditorialReveal(
+                      delay: Duration(milliseconds: (index % 4) * 90),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => _openLightbox(context, index),
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: WeddingColors.pureWhite
+                                    .withValues(alpha: 0.14),
+                                width: 1,
+                              ),
+                              borderRadius:
+                                  BorderRadius.circular(WeddingRadius.medium),
                             ),
-                            borderRadius:
-                                BorderRadius.circular(WeddingRadius.medium),
-                          ),
-                          child: MonochromePhoto(
-                            imageUrl: WeddingData.galleryPhotos[index],
-                            enableHoverZoom: true,
-                            borderRadius:
-                                BorderRadius.circular(WeddingRadius.badge),
-                            placeholderLabel: '0${index + 1}',
+                            child: MonochromePhoto(
+                              imageUrl: WeddingData.galleryPhotos[index],
+                              enableHoverZoom: true,
+                              cacheWidth: 640,
+                              borderRadius:
+                                  BorderRadius.circular(WeddingRadius.badge),
+                              placeholderLabel: '0${index + 1}',
+                            ),
                           ),
                         ),
                       ),

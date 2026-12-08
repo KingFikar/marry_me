@@ -40,16 +40,62 @@
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="marry_me">
+  <meta name="apple-mobile-web-app-title" content="Wiwiek &amp; Yustian">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
+  <link rel="icon" type="image/webp" href="logo.webp"/>
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>Adeline &amp; Rafael — The Wedding Invitation</title>
+  <title>Wiwiek &amp; Yustian — The Wedding Invitation</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0A0A0A;
+    }
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #0A0A0A;
+      color: #FAFAFA;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: 3px;
+      z-index: 9999;
+    }
+    .loader-ring {
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 18px;
+    }
+    .loader-text {
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: #BDBDBD;
+      font-family: 'Montserrat', sans-serif;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
+  <div id="loading-screen">
+    <img src="logo.webp" alt="W &amp; Y" style="width:72px;height:72px;object-fit:contain;margin-bottom:16px;border-radius:12px;" />
+    <div class="loader-ring"></div>
+    <div class="loader-text">MEMUAT UNDANGAN...</div>
+  </div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
@@ -58,6 +104,16 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('loading-screen');
+      if (loader) {
+        loader.style.transition = 'opacity 0.4s ease';
+        loader.style.opacity = '0';
+        setTimeout(function () { loader.remove(); }, 400);
+      }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

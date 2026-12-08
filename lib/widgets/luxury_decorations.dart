@@ -354,19 +354,21 @@ class _FloatingBokehParticlesState extends State<FloatingBokehParticles>
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          return CustomPaint(
-            painter: _BokehPainter(
-              progress: _controller.value,
-              seeds: _seeds,
-              color: widget.color,
-            ),
-            size: Size.infinite,
-          );
-        },
+    return RepaintBoundary(
+      child: IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return CustomPaint(
+              painter: _BokehPainter(
+                progress: _controller.value,
+                seeds: _seeds,
+                color: widget.color,
+              ),
+              size: Size.infinite,
+            );
+          },
+        ),
       ),
     );
   }
