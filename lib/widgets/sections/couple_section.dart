@@ -38,12 +38,8 @@ class CoupleSection extends StatelessWidget {
                     Text(
                       WeddingData.sacredQuote,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: WeddingTypography.serifEditorial,
-                        fontSize: isMobile ? 17 : 21,
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w400,
-                        height: 1.7,
+                      style: WeddingTypography.quote(
+                        fontSize: isMobile ? 18 : 22,
                         color: WeddingColors.pureWhite.withValues(alpha: 0.92),
                       ),
                     ),

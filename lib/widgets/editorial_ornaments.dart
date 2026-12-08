@@ -109,14 +109,19 @@ class MonogramCrest extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: 0.25), width: 1),
         ),
         alignment: Alignment.center,
-        child: Text(
-          initials,
-          style: TextStyle(
-            fontFamily: WeddingTypography.serifDisplay,
-            fontSize: size * 0.26,
-            fontWeight: FontWeight.w400,
-            letterSpacing: 1.5,
-            color: color,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: size * 0.12),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              initials,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: WeddingTypography.monogram(
+                fontSize: size * 0.23,
+                color: color,
+              ),
+            ),
           ),
         ),
       ),
@@ -196,13 +201,7 @@ class _LuxuryButtonState extends State<LuxuryButton> {
               ],
               Text(
                 widget.label.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: WeddingTypography.sansBody,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 3.0,
-                  color: fgColor,
-                ),
+                style: WeddingTypography.buttonLabel(color: fgColor),
               ),
             ],
           ),

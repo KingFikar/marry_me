@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WeddingColors {
@@ -27,50 +28,67 @@ class WeddingRadius {
 class WeddingTypography {
   WeddingTypography._();
 
-  static const String serifDisplay = 'Cormorant Garamond';
-  static const String serifEditorial = 'Playfair Display';
-  static const String scriptAccent = 'Great Vibes';
-  static const String sansBody = 'Montserrat';
-
-  static TextStyle displayHero(BuildContext context, {Color color = WeddingColors.pureWhite}) {
+  static TextStyle displayHero(
+    BuildContext context, {
+    Color color = WeddingColors.pureWhite,
+  }) {
     final width = MediaQuery.sizeOf(context).width;
-    final size = width < 600 ? 44.0 : (width < 1024 ? 64.0 : 82.0);
-    return TextStyle(
-      fontFamily: serifDisplay,
+    final size = width < 600 ? 48.0 : (width < 1024 ? 68.0 : 88.0);
+    return GoogleFonts.cormorantGaramond(
       fontSize: size,
-      fontWeight: FontWeight.w300,
-      letterSpacing: 3.0,
+      fontWeight: FontWeight.w400,
+      letterSpacing: 2.5,
       height: 1.05,
       color: color,
     );
   }
 
-  static TextStyle sectionTitle(BuildContext context, {Color color = WeddingColors.obsidian}) {
+  static TextStyle sectionTitle(
+    BuildContext context, {
+    Color color = WeddingColors.obsidian,
+  }) {
     final width = MediaQuery.sizeOf(context).width;
-    return TextStyle(
-      fontFamily: serifDisplay,
-      fontSize: width < 600 ? 34.0 : 48.0,
+    return GoogleFonts.cormorantGaramond(
+      fontSize: width < 600 ? 36.0 : 52.0,
       fontWeight: FontWeight.w400,
-      letterSpacing: 2.2,
+      letterSpacing: 2.0,
       height: 1.15,
       color: color,
     );
   }
 
-  static TextStyle editorialSubheading({Color color = WeddingColors.obsidian, double fontSize = 24}) {
-    return TextStyle(
-      fontFamily: serifEditorial,
+  static TextStyle editorialSubheading({
+    Color color = WeddingColors.obsidian,
+    double fontSize = 24,
+  }) {
+    return GoogleFonts.playfairDisplay(
       fontSize: fontSize,
       fontWeight: FontWeight.w400,
-      letterSpacing: 1.2,
+      letterSpacing: 0.8,
       height: 1.3,
       color: color,
     );
   }
 
-  static TextStyle script({Color color = WeddingColors.pureWhite, double fontSize = 36}) {
-    return TextStyle(
-      fontFamily: scriptAccent,
+  static TextStyle quote({
+    Color color = WeddingColors.pureWhite,
+    double fontSize = 20,
+  }) {
+    return GoogleFonts.cormorantGaramond(
+      fontSize: fontSize,
+      fontStyle: FontStyle.italic,
+      fontWeight: FontWeight.w400,
+      height: 1.65,
+      letterSpacing: 0.4,
+      color: color,
+    );
+  }
+
+  static TextStyle script({
+    Color color = WeddingColors.pureWhite,
+    double fontSize = 40,
+  }) {
+    return GoogleFonts.greatVibes(
       fontSize: fontSize,
       fontWeight: FontWeight.w400,
       height: 1.2,
@@ -78,12 +96,50 @@ class WeddingTypography {
     );
   }
 
-  static TextStyle overline({Color color = WeddingColors.slate, double fontSize = 11}) {
-    return TextStyle(
-      fontFamily: sansBody,
+  static TextStyle monogram({
+    Color color = WeddingColors.pureWhite,
+    double fontSize = 18,
+  }) {
+    return GoogleFonts.cormorantGaramond(
       fontSize: fontSize,
       fontWeight: FontWeight.w500,
-      letterSpacing: 4.0,
+      letterSpacing: 0.8,
+      color: color,
+    );
+  }
+
+  static TextStyle countdownNumber({
+    Color color = WeddingColors.pureWhite,
+    double fontSize = 36,
+  }) {
+    return GoogleFonts.cormorantGaramond(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w400,
+      color: color,
+      height: 1.0,
+    );
+  }
+
+  static TextStyle overline({
+    Color color = WeddingColors.slate,
+    double fontSize = 11,
+  }) {
+    return GoogleFonts.montserrat(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 3.8,
+      color: color,
+    );
+  }
+
+  static TextStyle buttonLabel({
+    Color color = WeddingColors.pureWhite,
+    double fontSize = 11,
+  }) {
+    return GoogleFonts.montserrat(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 3.0,
       color: color,
     );
   }
@@ -94,11 +150,10 @@ class WeddingTypography {
     double height = 1.75,
     FontWeight fontWeight = FontWeight.w300,
   }) {
-    return TextStyle(
-      fontFamily: sansBody,
+    return GoogleFonts.montserrat(
       fontSize: fontSize,
       fontWeight: fontWeight,
-      letterSpacing: 0.4,
+      letterSpacing: 0.35,
       height: height,
       color: color,
     );
@@ -114,6 +169,7 @@ const ColorFilter editorialGrayscaleFilter = ColorFilter.matrix(<double>[
 ]);
 
 ThemeData buildWeddingTheme() {
+  final baseTextTheme = GoogleFonts.montserratTextTheme();
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
@@ -126,11 +182,10 @@ ThemeData buildWeddingTheme() {
       surface: WeddingColors.alabaster,
       onSurface: WeddingColors.obsidian,
     ),
-    fontFamily: WeddingTypography.sansBody,
+    textTheme: baseTextTheme,
     dividerTheme: const DividerThemeData(
       color: WeddingColors.hairlineLight,
       thickness: 1,
     ),
   );
 }
-

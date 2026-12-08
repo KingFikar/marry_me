@@ -319,12 +319,9 @@ class _CountdownTile extends StatelessWidget {
             child: Text(
               formatted,
               key: ValueKey<String>(formatted),
-              style: TextStyle(
-                fontFamily: WeddingTypography.serifDisplay,
-                fontSize: isMobile ? 26 : 36,
-                fontWeight: FontWeight.w400,
+              style: WeddingTypography.countdownNumber(
+                fontSize: isMobile ? 28 : 38,
                 color: WeddingColors.pureWhite,
-                height: 1.0,
               ),
             ),
           ),

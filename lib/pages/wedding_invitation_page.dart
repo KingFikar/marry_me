@@ -93,7 +93,7 @@ class _WeddingInvitationPageState extends State<WeddingInvitationPage> {
   Future<void> _startMusic() async {
     try {
       if (!_hasStartedAudio) {
-        await _audioPlayer.play(AssetSource('lagu.mp3'));
+        await _audioPlayer.play(AssetSource('lagufix.mp3'));
         _hasStartedAudio = true;
       } else {
         await _audioPlayer.resume();

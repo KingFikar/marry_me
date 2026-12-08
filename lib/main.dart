@@ -12,7 +12,7 @@ class MarryMeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'The Wedding of Adeline & Rafael',
+      title: 'The Wedding of Wiwiek & Yustian',
       debugShowCheckedModeBanner: false,
       theme: buildWeddingTheme(),
       home: const WeddingInvitationPage(),
