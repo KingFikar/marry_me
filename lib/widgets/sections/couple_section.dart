@@ -3,6 +3,7 @@ import '../../data/wedding_data.dart';
 import '../../theme/wedding_theme.dart';
 import '../editorial_ornaments.dart';
 import '../editorial_reveal.dart';
+import '../luxury_decorations.dart';
 import '../monochrome_photo.dart';
 
 class CoupleSection extends StatelessWidget {
@@ -15,46 +16,68 @@ class CoupleSection extends StatelessWidget {
 
     return Column(
       children: [
-        // Sacred Quote Band (Obsidian)
+        // Sacred Quote Band (Obsidian) with subtle glow & botanical corners
         Container(
           width: double.infinity,
           color: WeddingColors.obsidian,
-          padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 24 : 64,
-            vertical: isMobile ? 64 : 88,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 740),
-              child: EditorialReveal(
-                child: Column(
-                  children: [
-                    const MonogramCrest(
-                      initials: WeddingData.monogram,
-                      size: 52,
-                      color: WeddingColors.pureWhite,
-                    ),
-                    const SizedBox(height: 28),
-                    Text(
-                      WeddingData.sacredQuote,
-                      textAlign: TextAlign.center,
-                      style: WeddingTypography.quote(
-                        fontSize: isMobile ? 18 : 22,
-                        color: WeddingColors.pureWhite.withValues(alpha: 0.92),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Text(
-                      WeddingData.sacredQuoteSource,
-                      style: WeddingTypography.overline(
-                        color: WeddingColors.silver,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: SubtleAmbientGlow(isDark: true),
+              ),
+              Positioned.fill(
+                child: CornerFramingOverlay(
+                  padding: isMobile ? 16 : 36,
+                  size: isMobile ? 46 : 64,
+                  opacity: 0.22,
                 ),
               ),
-            ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 28 : 64,
+                  vertical: isMobile ? 64 : 88,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 740),
+                    child: EditorialReveal(
+                      child: Column(
+                        children: [
+                          const MonogramCrest(
+                            initials: WeddingData.monogram,
+                            size: 52,
+                            color: WeddingColors.pureWhite,
+                          ),
+                          const SizedBox(height: 28),
+                          Text(
+                            WeddingData.sacredQuote,
+                            textAlign: TextAlign.center,
+                            style: WeddingTypography.quote(
+                              fontSize: isMobile ? 18 : 22,
+                              color: WeddingColors.pureWhite
+                                  .withValues(alpha: 0.92),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          const FlourishDivider(
+                            width: 140,
+                            color: WeddingColors.pureWhite,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            WeddingData.sacredQuoteSource,
+                            style: WeddingTypography.overline(
+                              color: WeddingColors.silver,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
 
@@ -164,6 +187,13 @@ class _CoupleProfileCard extends StatelessWidget {
             border: Border.all(color: WeddingColors.hairlineLight, width: 1),
             borderRadius: BorderRadius.circular(WeddingRadius.card),
             color: WeddingColors.pureWhite,
+            boxShadow: [
+              BoxShadow(
+                color: WeddingColors.obsidian.withValues(alpha: 0.06),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
           child: MonochromePhoto(
             imageUrl: person.photoUrl,

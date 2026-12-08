@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/wedding_data.dart';
 import '../../theme/wedding_theme.dart';
 import '../editorial_reveal.dart';
+import '../luxury_decorations.dart';
 import '../monochrome_photo.dart';
 
 class HeroSection extends StatefulWidget {
@@ -112,6 +113,16 @@ class _HeroSectionState extends State<HeroSection>
                     stops: const [0.0, 0.45, 1.0],
                   ),
                 ),
+              ),
+            ),
+            const Positioned.fill(
+              child: FloatingBokehParticles(particleCount: 16),
+            ),
+            Positioned.fill(
+              child: CornerFramingOverlay(
+                padding: isMobile ? 20 : 40,
+                size: isMobile ? 48 : 68,
+                opacity: 0.24,
               ),
             ),
             Center(

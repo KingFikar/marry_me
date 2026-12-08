@@ -45,11 +45,36 @@ class StorySection extends StatelessWidget {
                 ),
                 if (i < WeddingData.storyMilestones.length - 1)
                   Padding(
-                    padding: EdgeInsets.symmetric(vertical: isMobile ? 32 : 48),
-                    child: Container(
-                      width: 1,
-                      height: 36,
-                      color: WeddingColors.obsidian.withValues(alpha: 0.2),
+                    padding: EdgeInsets.symmetric(vertical: isMobile ? 28 : 42),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 1,
+                          height: 18,
+                          color: WeddingColors.obsidian.withValues(alpha: 0.22),
+                        ),
+                        const SizedBox(height: 6),
+                        Transform.rotate(
+                          angle: 0.785398,
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: WeddingColors.obsidian
+                                    .withValues(alpha: 0.45),
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          width: 1,
+                          height: 18,
+                          color: WeddingColors.obsidian.withValues(alpha: 0.22),
+                        ),
+                      ],
                     ),
                   ),
               ],
@@ -79,6 +104,13 @@ class _StoryRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: WeddingColors.pureWhite,
         borderRadius: BorderRadius.circular(WeddingRadius.card),
+        boxShadow: [
+          BoxShadow(
+            color: WeddingColors.obsidian.withValues(alpha: 0.06),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: MonochromePhoto(
         imageUrl: milestone.photoUrl,

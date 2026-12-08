@@ -4,6 +4,7 @@ import '../../data/wedding_data.dart';
 import '../../theme/wedding_theme.dart';
 import '../editorial_ornaments.dart';
 import '../editorial_reveal.dart';
+import '../luxury_decorations.dart';
 
 class EventSection extends StatelessWidget {
   const EventSection({super.key});
@@ -110,36 +111,50 @@ class _EventCard extends StatelessWidget {
     final border = isDark ? WeddingColors.hairlineDark : WeddingColors.obsidian;
 
     return Container(
-      padding: const EdgeInsets.all(36),
       decoration: BoxDecoration(
         color: bg,
         border: Border.all(color: border, width: 1),
         borderRadius: BorderRadius.circular(WeddingRadius.card),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            event.subtitle,
-            textAlign: TextAlign.center,
-            style: WeddingTypography.overline(color: muted, fontSize: 10),
+        boxShadow: [
+          BoxShadow(
+            color: WeddingColors.obsidian.withValues(alpha: isDark ? 0.16 : 0.06),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
           ),
-          const SizedBox(height: 14),
-          Text(
-            event.title,
-            textAlign: TextAlign.center,
-            style: WeddingTypography.editorialSubheading(
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CornerFramingOverlay(
+              padding: 14,
+              size: 46,
               color: fg,
-              fontSize: 30,
+              opacity: 0.16,
             ),
           ),
-          const SizedBox(height: 22),
-          Container(
-            width: 40,
-            height: 1,
-            color: fg.withValues(alpha: 0.28),
-          ),
-          const SizedBox(height: 26),
+          Padding(
+            padding: const EdgeInsets.all(36),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  event.subtitle,
+                  textAlign: TextAlign.center,
+                  style: WeddingTypography.overline(color: muted, fontSize: 10),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  event.title,
+                  textAlign: TextAlign.center,
+                  style: WeddingTypography.editorialSubheading(
+                    color: fg,
+                    fontSize: 30,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                FlourishDivider(width: 120, color: fg),
+                const SizedBox(height: 22),
           _EventInfoRow(
             icon: Icons.calendar_today_outlined,
             text: event.dateLabel,
@@ -212,6 +227,9 @@ class _EventCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
           ),
         ],
       ),

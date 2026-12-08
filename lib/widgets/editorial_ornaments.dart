@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme/wedding_theme.dart';
+import 'luxury_decorations.dart';
 
 class EditorialSectionHeader extends StatelessWidget {
   const EditorialSectionHeader({
@@ -21,9 +22,6 @@ class EditorialSectionHeader extends StatelessWidget {
         isDarkBackground ? WeddingColors.pureWhite : WeddingColors.obsidian;
     final overlineColor =
         isDarkBackground ? WeddingColors.silver : WeddingColors.slate;
-    final lineColor = isDarkBackground
-        ? WeddingColors.pureWhite.withValues(alpha: 0.25)
-        : WeddingColors.obsidian.withValues(alpha: 0.2);
 
     return Column(
       children: [
@@ -38,27 +36,8 @@ class EditorialSectionHeader extends StatelessWidget {
           textAlign: TextAlign.center,
           style: WeddingTypography.sectionTitle(context, color: titleColor),
         ),
-        const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(width: 42, height: 1, color: lineColor),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Transform.rotate(
-                angle: 0.785398, // 45 deg diamond
-                child: Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: titleColor, width: 1),
-                  ),
-                ),
-              ),
-            ),
-            Container(width: 42, height: 1, color: lineColor),
-          ],
-        ),
+        const SizedBox(height: 16),
+        FlourishDivider(width: 190, color: titleColor),
         if (subtitle != null) ...[
           const SizedBox(height: 18),
           ConstrainedBox(

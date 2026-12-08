@@ -4,6 +4,7 @@ import '../../data/wedding_data.dart';
 import '../../theme/wedding_theme.dart';
 import '../editorial_ornaments.dart';
 import '../editorial_reveal.dart';
+import '../luxury_decorations.dart';
 
 class GiftRsvpSection extends StatefulWidget {
   const GiftRsvpSection({super.key});
@@ -271,6 +272,13 @@ class _GiftRsvpSectionState extends State<GiftRsvpSection> {
                         width: 1,
                       ),
                       borderRadius: BorderRadius.circular(WeddingRadius.card),
+                      boxShadow: [
+                        BoxShadow(
+                          color: WeddingColors.obsidian.withValues(alpha: 0.06),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
                     child: Form(
                       key: _formKey,
@@ -400,44 +408,61 @@ class _GiftRsvpSectionState extends State<GiftRsvpSection> {
         Container(
           width: double.infinity,
           color: WeddingColors.obsidian,
-          padding: EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: isMobile ? 56 : 72,
-          ),
-          child: Column(
+          child: Stack(
             children: [
-              const MonogramCrest(
-                initials: WeddingData.monogram,
-                size: 56,
+              const Positioned.fill(
+                child: SubtleAmbientGlow(isDark: true),
               ),
-              const SizedBox(height: 24),
-              Text(
-                'Terima Kasih',
-                style: WeddingTypography.script(
-                  color: WeddingColors.pureWhite,
-                  fontSize: 42,
+              Positioned.fill(
+                child: CornerFramingOverlay(
+                  padding: isMobile ? 16 : 36,
+                  size: isMobile ? 44 : 60,
+                  opacity: 0.2,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                WeddingData.coupleDisplay.toUpperCase(),
-                style: WeddingTypography.overline(
-                  color: WeddingColors.silver,
-                  fontSize: 12,
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: isMobile ? 56 : 72,
                 ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                width: 48,
-                height: 1,
-                color: WeddingColors.pureWhite.withValues(alpha: 0.2),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                '19 . 12 . 2026  —  JAKARTA',
-                style: WeddingTypography.overline(
-                  color: WeddingColors.slate,
-                  fontSize: 10,
+                child: Center(
+                  child: Column(
+                    children: [
+                      const MonogramCrest(
+                        initials: WeddingData.monogram,
+                        size: 56,
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'Terima Kasih',
+                        style: WeddingTypography.script(
+                          color: WeddingColors.pureWhite,
+                          fontSize: 46,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        WeddingData.coupleDisplay.toUpperCase(),
+                        style: WeddingTypography.overline(
+                          color: WeddingColors.silver,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      const FlourishDivider(
+                        width: 150,
+                        color: WeddingColors.pureWhite,
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        '12 . 12 . 2026  —  BIMA, NTB',
+                        style: WeddingTypography.overline(
+                          color: WeddingColors.slate,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

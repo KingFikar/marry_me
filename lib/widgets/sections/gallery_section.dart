@@ -3,6 +3,7 @@ import '../../data/wedding_data.dart';
 import '../../theme/wedding_theme.dart';
 import '../editorial_ornaments.dart';
 import '../editorial_reveal.dart';
+import '../luxury_decorations.dart';
 import '../monochrome_photo.dart';
 
 class GallerySection extends StatelessWidget {
@@ -25,11 +26,17 @@ class GallerySection extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: WeddingColors.obsidian,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 64,
-        vertical: isMobile ? 72 : 104,
-      ),
-      child: Center(
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: SubtleAmbientGlow(isDark: true),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isMobile ? 20 : 64,
+              vertical: isMobile ? 72 : 104,
+            ),
+            child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1120),
           child: Column(
@@ -88,6 +95,9 @@ class GallerySection extends StatelessWidget {
             ],
           ),
         ),
+      ),
+          ),
+        ],
       ),
     );
   }

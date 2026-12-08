@@ -3,6 +3,7 @@ import '../data/wedding_data.dart';
 import '../theme/wedding_theme.dart';
 import 'editorial_ornaments.dart';
 import 'editorial_reveal.dart';
+import 'luxury_decorations.dart';
 import 'monochrome_photo.dart';
 
 class CoverOverlay extends StatefulWidget {
@@ -79,7 +80,12 @@ class _CoverOverlayState extends State<CoverOverlay>
             ),
           ),
 
-          // Editorial 1px inner hairline border
+          // Subtle atmospheric floating light particles
+          const Positioned.fill(
+            child: FloatingBokehParticles(particleCount: 20),
+          ),
+
+          // Editorial inner hairline border + botanical corner flourishes
           IgnorePointer(
             child: Padding(
               padding: EdgeInsets.all(isMobile ? 16 : 32),
@@ -92,6 +98,13 @@ class _CoverOverlayState extends State<CoverOverlay>
                   borderRadius: BorderRadius.circular(WeddingRadius.card),
                 ),
               ),
+            ),
+          ),
+          Positioned.fill(
+            child: CornerFramingOverlay(
+              padding: isMobile ? 26 : 44,
+              size: isMobile ? 54 : 74,
+              opacity: 0.34,
             ),
           ),
 
